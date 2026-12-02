@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRFS Lesson Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
+<style>
+/* VOICE: a course hub for EC students: calm, direct, one glance to "where am I, what next".
+   IDEA: the lab notebook cover for the lessons: same graph paper, fonts and colours as the lesson pages.
+   PICTURE: the course story in one drawing: wide pmf bars thin out into a smooth density, then a dotted path for modules to come.
+   COLOUR and TYPE: the lessons' night palette (deep navy, periwinkle accent, orange for continuous); Bricolage Grotesque titles, Atkinson Hyperlegible body.
+   LAYOUT: title and progress beside the picture, then one card per module, then a short how-to. Stacks below 760px. */
+:root { --bg: #f4f6fa; --grid: #e3e8f1; --sheet: #ffffff; --ink: #172036; --soft: #3b4660; --muted: #5a6680; --line: #d4dbe8;
+  --accent: #2147c4; --on-accent: #ffffff; --hook: #d4470c; --real: #0b7285; --good: #12764a; --star: #b07c00; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0c1322; --grid: #172237; --sheet: #121b2e; --ink: #e6ebf5; --soft: #c2cbe0; --muted: #98a4be; --line: #2a3752;
+  --accent: #8aa6ff; --on-accent: #0c1322; --hook: #ff8c5a; --real: #4fc3d0; --good: #54c98f; --star: #f5c542; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color: var(--ink); font: 17px/1.6 "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; overflow-x: clip;
+  background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 26px 26px; }
+h1, h2, h3 { font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; line-height: 1.08; margin: 0; text-wrap: balance; }
+a { color: var(--accent); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 max(4vw, 16px); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 0 0; }
+.brand { font-weight: 700; color: var(--muted); letter-spacing: .01em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--sheet); color: var(--ink); font: 700 .95rem/1 inherit; text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.2rem, 4vw, 3rem); align-items: center; padding: clamp(1.4rem, 4vw, 3rem) 0 1.6rem; }
+.kicker { margin: 0 0 .7rem; color: var(--hook); font-weight: 700; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); font-weight: 800; }
+.lede { margin: .9rem 0 1.3rem; color: var(--soft); max-width: 36em; }
+.overall { background: var(--sheet); border: 1.5px solid var(--line); border-radius: 16px; padding: .9rem 1.1rem; max-width: 30rem; }
+.overall b { font-size: 1.35rem; font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+.fig { background: var(--sheet); border: 1.5px solid var(--line); border-radius: 18px; padding: .6rem; }
+.fig svg { display: block; width: 100%; height: auto; }
+.fig text { font: 600 13px "Atkinson Hyperlegible", system-ui, sans-serif; fill: var(--muted); }
+.fig .lab { fill: var(--ink); font-weight: 700; }
+.curve { stroke-dasharray: 900; stroke-dashoffset: 0; animation: draw 2.4s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 900; } }
+@media (prefers-reduced-motion: reduce) { .curve { animation: none; } }
+h2.sec { font-size: clamp(1.5rem, 3vw, 2rem); margin: 1.6rem 0 1rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 1.2rem; }
+.card { background: var(--sheet); border: 1.5px solid var(--line); border-radius: 18px; padding: 1.25rem 1.3rem 1.2rem; display: flex; flex-direction: column; gap: .75rem; }
+.card .num { color: var(--muted); font-weight: 700; font-size: .95rem; }
+.card h3 { font-size: 1.45rem; }
+.card p { margin: 0; color: var(--soft); }
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.chips li { font-size: .82rem; padding: .18rem .6rem; border-radius: 999px; border: 1px solid var(--line); color: var(--soft); }
+.stats { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .92rem; color: var(--muted); }
+.stats b { color: var(--ink); }
+.bar { height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--line) 70%, transparent); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--good); transition: width .6s; }
+.prog { display: flex; justify-content: space-between; gap: .6rem; font-size: .9rem; color: var(--muted); }
+.star { color: var(--star); }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: auto; padding-top: .3rem; }
+.card.soon { border-style: dashed; background: transparent; justify-content: center; min-height: 220px; }
+.card.soon h3 { color: var(--muted); }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.how li { background: var(--sheet); border: 1.5px solid var(--line); border-radius: 14px; padding: .9rem 1rem; counter-increment: s; color: var(--soft); }
+.how li::before { content: counter(s); display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; margin-right: .5rem; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.how b { color: var(--ink); }
+footer { color: var(--muted); font-size: .9rem; padding: 2rem 0 2.4rem; }
+@media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); } .fig { order: -1; } }
+@media (max-width: 600px) { .fig .l2, .fig .cap { display: none; } .fig .lab { font-size: 26px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand">PRFS · EC</span><button type="button" class="btn" id="theme-btn">Light theme</button></div>
+
+  <section class="hero">
+    <div>
+      <p class="kicker">Probability, one module at a time</p>
+      <h1>PRFS Lesson Lab</h1>
+      <p class="lede">Interactive lessons built from the course notes. Every definition and every problem has its own animation, with step-by-step hints, an answer checker and real EC examples: noise, ADCs, packets, component lifetimes.</p>
+      <div class="overall" id="overall" aria-live="polite"></div>
+    </div>
+    <div class="fig" aria-hidden="true"><svg id="story" viewBox="0 0 640 300"></svg></div>
+  </section>
+
+  <h2 class="sec">Modules</h2>
+  <div class="grid" id="modules"></div>
+
+  <h2 class="sec">How to use a lesson</h2>
+  <ol class="how">
+    <li><b>Pick a session</b> from the tabs at the top of a lesson. Each session is one class period.</li>
+    <li><b>Predict, then press Play</b> on any animation. Drag Scrub to go back and forth.</li>
+    <li><b>Try the problems.</b> Hints come one at a time, and the checker tells you if you are right.</li>
+    <li><b>Come back here</b> to see how many problems you have solved in each module.</li>
+  </ol>
+
+  <footer>Your progress is saved only in this browser, on this device; nothing is uploaded. Where an offline copy is offered, save it once and it works without internet.</footer>
+</div>
+
+<script>
+{
+  /* Add a module: copy one entry, change the fields, and put the lesson file next to this page.
+     key must be 'lesson:' followed by the lesson page's <title>, so the progress bar can find its saved answers. */
+  const MODULES = [
+    { n: 1, title: 'Discrete Probability Distributions', file: 'module-1.html', offline: 'offline/module-1-offline.html', key: 'lesson:Discrete Probability Lab',
+      blurb: 'From events to random variables: pmf, cdf, mean and variance, then the binomial and Poisson models and joint pmfs.',
+      sessions: ['Events', 'Random variables', 'The cdf', 'Mean & variance', 'Binomial', 'Poisson', 'Joint pmf'], problems: 72, animations: 84 },
+    { n: 2, title: 'Continuous Probability Distributions', file: 'module-2.html', offline: 'offline/module-2-offline.html', key: 'lesson:Continuous Probability Lab',
+      blurb: 'Probability as area: pdf and cdf, the uniform, exponential and normal models, joint densities and the central limit theorem.',
+      sessions: ['Density & area', 'CDF, mean & variance', 'Uniform', 'Exponential', 'Normal', 'Normal: working backwards', 'Joint distributions', 'Samples & CLT'], problems: 80, animations: 89 },
+  ];
+  const SOON = 1;   // how many "coming soon" cards to show after the modules
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function progress(key) {
+    try {
+      const st = JSON.parse(localStorage.getItem(key)) || {}, v = Object.values(st).filter(x => x && typeof x === 'object');
+      return { done: v.filter(x => x.done).length, stars: v.reduce((t, x) => t + (x.stars || 0), 0) };
+    } catch (e) { return { done: 0, stars: 0 }; }
+  }
+  function render() {
+    let D = 0, P = 0, S = 0;
+    const cards = MODULES.map(m => {
+      const g = progress(m.key), done = Math.min(g.done, m.problems), pct = m.problems ? Math.round(100 * done / m.problems) : 0;
+      D += done; P += m.problems; S += g.stars;
+      return `<article class="card">
+        <span class="num">Module ${m.n}</span><h3>${esc(m.title)}</h3><p>${esc(m.blurb)}</p>
+        <ul class="chips" aria-label="Sessions">${m.sessions.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+        <div class="stats"><span><b>${m.sessions.length}</b> sessions</span><span><b>${m.problems}</b> problems</span><span><b>${m.animations}</b> animations</span></div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${m.problems}" aria-valuenow="${done}" aria-label="Problems solved in module ${m.n}"><i style="width:${pct}%"></i></div>
+        <div class="prog"><span>${done ? `${done} of ${m.problems} solved (${pct}%)` : 'Not started yet'}</span><span class="star">★ ${g.stars}</span></div>
+        <div class="actions"><a class="btn primary" href="${esc(m.file)}">${done ? 'Continue' : 'Open lesson'}</a>${m.noOffline ? '' : `<a class="btn" href="${esc(m.offline)}">Offline copy</a>`}</div>
+      </article>`;
+    });
+    for (let i = 0; i < SOON; i++) cards.push(`<article class="card soon"><span class="num">Module ${MODULES.length + 1 + i}</span><h3>Coming soon</h3><p>The next module will appear here.</p></article>`);
+    document.getElementById('modules').innerHTML = cards.join('');
+    document.getElementById('overall').innerHTML = D
+      ? `<b>${D}</b> of ${P} problems solved across ${MODULES.length} modules <span class="star">· ★ ${S}</span>`
+      : `<b>${P} problems</b> and <b>${MODULES.reduce((t, m) => t + m.animations, 0)} animations</b> across ${MODULES.length} modules. Open Module 1 to start.`;
+  }
+
+  /* the course story: wide pmf bars thin out into a smooth density */
+  function story() {
+    const svg = document.getElementById('story'), base = 240, bell = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s));
+    const group = (x0, w, n, cls) => Array.from({ length: n }, (_, i) => {
+      const u = (i + 0.5) / n, h = 150 * bell(u, 0.5, 0.2), bw = w / n;
+      return `<rect x="${(x0 + i * bw + 1.5).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="var(${cls})" opacity="0.85"/>`;
+    }).join('');
+    const pts = Array.from({ length: 61 }, (_, i) => { const u = i / 60; return [380 + 170 * u, base - 150 * bell(u, 0.5, 0.2)]; });
+    const path = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L');
+    svg.innerHTML = `
+      <line x1="20" y1="${base}" x2="560" y2="${base}" stroke="var(--line)" stroke-width="2"/>
+      ${group(30, 130, 5, '--accent')}${group(200, 150, 13, '--accent')}
+      <path d="${path} L550 ${base} L380 ${base} Z" fill="var(--hook)" opacity="0.18"/>
+      <path class="curve" d="${path}" fill="none" stroke="var(--hook)" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M560 ${base} C 585 ${base - 30}, 600 ${base - 60}, 625 ${base - 70}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+      <text class="lab" x="95" y="270" text-anchor="middle">Module 1</text><text class="l2" x="95" y="288" text-anchor="middle">pmf bars p(x)</text>
+      <text class="l2" x="275" y="270" text-anchor="middle">more values,</text><text class="l2" x="275" y="288" text-anchor="middle">thinner bars</text>
+      <text class="lab" x="465" y="270" text-anchor="middle">Module 2</text><text class="l2" x="465" y="288" text-anchor="middle">density curve f(x)</text>
+      <text class="cap" x="612" y="${base - 82}" text-anchor="end">next modules</text>
+      <text class="cap" x="30" y="40">P(X = x) is a bar height</text><text class="cap" x="610" y="40" text-anchor="end">P(a ≤ X ≤ b) is an area</text>`;
+  }
+
+  /* theme: dark by default, shared with the lesson pages */
+  const root = document.documentElement, tb = document.getElementById('theme-btn');
+  let th = 'dark'; try { th = localStorage.getItem('prfs-theme') || 'dark'; } catch (e) {}
+  root.dataset.theme = th;
+  const label = () => { tb.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme'; };
+  tb.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('prfs-theme', root.dataset.theme); } catch (e) {} label(); });
+  label(); story(); render();
+  /* hide an "Offline copy" button if that file was not uploaded (checked only when served over http/https) */
+  if (location.protocol.startsWith('http')) MODULES.forEach(m => fetch(m.offline, { method: 'HEAD' })
+    .then(r => { if (!r.ok) { m.noOffline = true; render(); } }).catch(() => { m.noOffline = true; render(); }));
+  window.addEventListener('storage', render);
+  window.addEventListener('pageshow', render);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+}
+</script>
+</body>
+</html>
